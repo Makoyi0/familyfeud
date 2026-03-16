@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Feud</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #FFD700;
+    --dark-gold: #B8860B;
+    --red: #CC0000;
+    --dark-red: #8B0000;
+    --blue: #0033AA;
+    --dark-blue: #001166;
+    --light-blue: #4477DD;
+    --bg: #000820;
+    --panel-bg: #001055;
+    --answer-bg: #002288;
+    --answer-border: #4466CC;
+    --revealed-bg: #003399;
+    --text-light: #FFFFFF;
+    --text-gold: #FFD700;
+    --text-dim: #8899CC;
+    --strike-red: #FF2200;
+  }
+
+  body {
+    background: var(--bg);
+    font-family: 'Oswald', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+
+  /* ─── BACKGROUND ─── */
+  .bg-stars {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse at 50% 0%, #0022AA44 0%, transparent 60%),
+      radial-gradient(ellipse at 20% 100%, #AA000022 0%, transparent 50%);
+  }
+  .bg-stars::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, #fff8 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 40%, #fff6 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 20%, #fff8 0%, transparent 100%),
+      radial-gradient(1px 1px at 75% 10%, #fff5 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 35%, #fff7 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 70%, #fff4 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 80%, #fff6 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 65%, #fff5 0%, transparent 100%);
+  }
+
+  /* ─── MAIN WRAPPER ─── */
+  .game-wrapper {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 1100px;
+    padding: 10px 16px 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+
+  /* ─── LOGO ─── */
+  .logo-bar {
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px;
+    width: 100%;
+  }
+  .logo-text {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(2rem, 6vw, 4rem);
+    color: var(--text-gold);
+    text-shadow:
+      0 0 20px #FFD70099,
+      0 0 40px #FFD70044,
+      3px 3px 0 var(--dark-gold),
+      6px 6px 0 #5A3A00;
+    letter-spacing: 4px;
+    line-height: 1;
+  }
+  .logo-stars { color: var(--text-gold); font-size: 1.6rem; text-shadow: 0 0 10px #FFD700; }
+
+  /* ─── SCORE BAR ─── */
+  .score-bar {
+    display: flex; width: 100%; gap: 10px; align-items: center;
+  }
+  .team-score {
+    flex: 1;
+    background: linear-gradient(135deg, var(--dark-red) 0%, var(--red) 50%, #FF4444 100%);
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+    padding: 8px 14px;
+    display: flex; flex-direction: column; align-items: center;
+    box-shadow: 0 0 15px #CC000055, inset 0 1px 0 #FF888844;
+  }
+  .team-score.blue {
+    background: linear-gradient(135deg, var(--dark-blue) 0%, var(--blue) 50%, var(--light-blue) 100%);
+    box-shadow: 0 0 15px #0033AA55, inset 0 1px 0 #88AAFF44;
+  }
+  .team-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    letter-spacing: 3px;
+    color: #fff;
+    text-shadow: 1px 1px 3px #000;
+  }
+  .team-points {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    color: var(--text-gold);
+    text-shadow: 0 0 10px #FFD70088, 2px 2px 0 #5A3A00;
+    line-height: 1;
+  }
+  .round-indicator {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    min-width: 100px;
+  }
+  .round-label {
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--text-gold);
+    font-size: clamp(0.7rem, 1.8vw, 1rem);
+    letter-spacing: 3px;
+    text-shadow: 0 0 8px #FFD70066;
+  }
+  .round-num {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    color: #fff;
+    text-shadow: 0 0 10px #fff4, 2px 2px 0 #000;
+    line-height: 1;
+  }
+  .round-score-pot {
+    font-family: 'Oswald', sans-serif; font-weight: 700;
+    color: var(--text-gold);
+    font-size: clamp(0.75rem, 1.8vw, 1rem);
+    letter-spacing: 1px;
+    text-shadow: 0 0 6px #FFD70088;
+  }
+
+  /* ─── QUESTION BOARD ─── */
+  .question-board {
+    width: 100%;
+    background: linear-gradient(180deg, #001880 0%, var(--panel-bg) 40%, #000C44 100%);
+    border: 3px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px 20px;
+    text-align: center;
+    box-shadow:
+      0 0 30px #0033AA88,
+      inset 0 0 40px #0011AA22,
+      0 0 0 1px #0044FF44;
+    position: relative;
+    overflow: hidden;
+  }
+  .question-board::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .question-label {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 5px;
+    font-size: clamp(0.65rem, 1.5vw, 0.9rem);
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .question-text {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    font-size: clamp(1.1rem, 2.8vw, 1.8rem);
+    color: var(--text-gold);
+    text-shadow: 0 0 15px #FFD70066;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ─── ANSWERS GRID ─── */
+  .answers-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .answer-tile {
+    background: linear-gradient(135deg, #001466 0%, var(--answer-bg) 50%, #002FA0 100%);
+    border: 2px solid var(--answer-border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+    overflow: hidden;
+    min-height: 60px;
+    box-shadow: 0 2px 8px #00000066, inset 0 1px 0 #FFFFFF11;
+  }
+  .answer-tile:hover:not(.revealed):not(.hidden-tile) {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px #FFD70044, 0 2px 8px #00000066;
+    transform: scale(1.01);
+  }
+  .answer-tile.revealed {
+    background: linear-gradient(135deg, #003399 0%, var(--revealed-bg) 50%, #0044BB 100%);
+    border-color: var(--gold);
+    box-shadow: 0 0 20px #FFD70033, 0 2px 8px #00000066, inset 0 1px 0 #FFFFFF22;
+    cursor: default;
+    animation: revealPop 0.4s ease;
+  }
+  @keyframes revealPop {
+    0% { transform: scale(0.95); opacity: 0.5; }
+    60% { transform: scale(1.04); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .answer-tile.hidden-tile { cursor: default; }
+
+  .tile-num {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+    color: var(--text-gold);
+    min-width: 28px;
+    text-align: center;
+    text-shadow: 0 0 8px #FFD70066;
+    flex-shrink: 0;
+  }
+  .tile-divider {
+    width: 2px; height: 36px;
+    background: linear-gradient(180deg, transparent, var(--answer-border), transparent);
+    flex-shrink: 0;
+  }
+  .tile-answer {
+    flex: 1;
+    font-family: 'Oswald', sans-serif; font-weight: 500;
+    font-size: clamp(0.9rem, 2.2vw, 1.3rem);
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .tile-unrevealed {
+    flex: 1;
+    display: flex; gap: 4px; align-items: center;
+  }
+  .tile-dash {
+    width: 18px; height: 3px;
+    background: var(--answer-border);
+    border-radius: 2px;
+  }
+  .tile-points {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    color: var(--text-gold);
+    text-shadow: 0 0 10px #FFD70088;
+    min-width: 40px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ─── STRIKES ─── */
+  .strikes-area {
+    display: flex; gap: 16px; align-items: center; justify-content: center;
+  }
+  .strike-x {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: transparent;
+    border: 4px solid #333;
+    border-radius: 8px;
+    width: clamp(50px, 8vw, 80px);
+    height: clamp(50px, 8vw, 80px);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s ease;
+    background: #0A0A1A;
+  }
+  .strike-x.active {
+    color: var(--strike-red);
+    border-color: var(--strike-red);
+    box-shadow: 0 0 20px #FF220088, 0 0 40px #FF220044;
+    text-shadow: 0 0 15px #FF2200;
+    animation: strikeFlash 0.5s ease;
+  }
+  @keyframes strikeFlash {
+    0% { background: #FF220044; transform: scale(1.2); }
+    100% { background: #0A0A1A; transform: scale(1); }
+  }
+
+  /* ─── CONTROLS ─── */
+  .controls {
+    width: 100%;
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  }
+  .btn {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(0.85rem, 2vw, 1.1rem);
+    letter-spacing: 2px;
+    padding: 10px 20px;
+    border: none; border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, #FFFFFF22 0%, transparent 50%);
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--dark-gold), var(--gold), #FFEE88);
+    color: #1A0800;
+    box-shadow: 0 3px 10px #FFD70044;
+  }
+  .btn-gold:hover { box-shadow: 0 0 20px #FFD70088; filter: brightness(1.1); }
+  .btn-red {
+    background: linear-gradient(135deg, var(--dark-red), var(--red), #FF4444);
+    color: #fff;
+    box-shadow: 0 3px 10px #CC000044;
+  }
+  .btn-red:hover { box-shadow: 0 0 20px #CC000088; filter: brightness(1.1); }
+  .btn-blue {
+    background: linear-gradient(135deg, var(--dark-blue), var(--blue), var(--light-blue));
+    color: #fff;
+    box-shadow: 0 3px 10px #0033AA44;
+  }
+  .btn-blue:hover { box-shadow: 0 0 20px #0033AA88; filter: brightness(1.1); }
+  .btn-dark {
+    background: linear-gradient(135deg, #1A1A2E, #2A2A4E);
+    color: var(--text-dim);
+    border: 1px solid #3344AA;
+    box-shadow: 0 2px 6px #00000066;
+  }
+  .btn-dark:hover { color: #fff; border-color: #6688CC; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; filter: none; }
+
+  /* ─── MULTIPLIER BADGE ─── */
+  .multiplier-badge {
+    background: linear-gradient(135deg, var(--dark-red), var(--red));
+    border: 2px solid var(--gold);
+    border-radius: 30px;
+    padding: 4px 16px;
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(0.9rem, 2vw, 1.2rem);
+    color: var(--text-gold);
+    text-shadow: 0 0 8px #FFD70066;
+    box-shadow: 0 0 12px #CC000066;
+    letter-spacing: 2px;
+    display: none;
+  }
+  .multiplier-badge.visible { display: block; }
+
+  /* ─── MODAL OVERLAY ─── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,20,0.85);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .modal-overlay.visible { opacity: 1; pointer-events: all; }
+  .modal-box {
+    background: linear-gradient(135deg, #001055, #001880);
+    border: 3px solid var(--gold);
+    border-radius: 16px;
+    padding: 40px 50px;
+    text-align: center;
+    box-shadow: 0 0 60px #0033AAAA, 0 0 120px #0033AA44;
+    max-width: 500px;
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+    animation: none;
+  }
+  .modal-overlay.visible .modal-box { transform: scale(1); }
+  .modal-title {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    color: var(--text-gold);
+    text-shadow: 0 0 20px #FFD70088;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+  }
+  .modal-subtitle {
+    font-family: 'Oswald', sans-serif; font-weight: 400;
+    font-size: clamp(0.9rem, 2vw, 1.2rem);
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    margin-bottom: 24px;
+  }
+  .modal-score {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(2rem, 6vw, 4rem);
+    color: #fff;
+    text-shadow: 0 0 20px #FFD70088, 2px 2px 0 var(--dark-gold);
+    margin-bottom: 8px;
+  }
+  .modal-points-label {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 4px;
+    color: var(--text-gold);
+    font-size: clamp(0.8rem, 1.8vw, 1rem);
+    margin-bottom: 28px;
+  }
+  .modal-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* ─── STEAL MODAL ─── */
+  .steal-prompt {
+    font-family: 'Oswald', sans-serif; font-weight: 600;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--text-light);
+    margin-bottom: 20px;
+    line-height: 1.3;
+  }
+
+  /* ─── WINNER SCREEN ─── */
+  .winner-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.92);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  .winner-overlay.visible { opacity: 1; pointer-events: all; }
+  .winner-box {
+    text-align: center; padding: 50px;
+    animation: winnerPulse 2s ease-in-out infinite;
+  }
+  @keyframes winnerPulse {
+    0%, 100% { text-shadow: 0 0 30px #FFD70088; }
+    50% { text-shadow: 0 0 60px #FFD700CC, 0 0 100px #FFD70044; }
+  }
+  .winner-title {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    color: var(--text-gold);
+    letter-spacing: 6px;
+    margin-bottom: 16px;
+  }
+  .winner-team {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    color: #fff;
+    letter-spacing: 4px;
+    text-shadow: 0 0 30px #fff8;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .winner-score {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(2rem, 5vw, 4rem);
+    color: var(--text-gold);
+    text-shadow: 0 0 20px #FFD70088;
+    margin-bottom: 30px;
+  }
+  .confetti-container {
+    position: fixed; inset: 0; pointer-events: none; z-index: 201;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 10px; height: 10px;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ─── ANSWER SELECT MODAL ─── */
+  .answer-select-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    margin-bottom: 20px;
+  }
+  .answer-select-btn {
+    background: var(--answer-bg);
+    border: 2px solid var(--answer-border);
+    border-radius: 6px;
+    padding: 10px 8px;
+    color: var(--text-light);
+    font-family: 'Oswald', sans-serif; font-weight: 500;
+    font-size: clamp(0.75rem, 1.8vw, 1rem);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .answer-select-btn:hover { border-color: var(--gold); background: var(--revealed-bg); }
+  .answer-select-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* ─── TEAM BUTTONS ─── */
+  .team-btn-group {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+  }
+  .btn-team-red {
+    background: linear-gradient(135deg, var(--dark-red), var(--red));
+    border: 2px solid var(--gold);
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(0.9rem, 2.2vw, 1.2rem);
+    letter-spacing: 2px;
+    padding: 12px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 0 3px 10px #CC000044;
+  }
+  .btn-team-red:hover { box-shadow: 0 0 20px #CC000088; filter: brightness(1.1); }
+  .btn-team-blue {
+    background: linear-gradient(135deg, var(--dark-blue), var(--blue));
+    border: 2px solid var(--gold);
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(0.9rem, 2.2vw, 1.2rem);
+    letter-spacing: 2px;
+    padding: 12px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 0 3px 10px #0033AA44;
+  }
+  .btn-team-blue:hover { box-shadow: 0 0 20px #0033AA88; filter: brightness(1.1); }
+
+  /* ─── STATUS BAR ─── */
+  .status-bar {
+    width: 100%;
+    text-align: center;
+    font-family: 'Oswald', sans-serif; font-weight: 400;
+    font-size: clamp(0.75rem, 1.8vw, 1rem);
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    min-height: 20px;
+    text-transform: uppercase;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    .answers-grid { grid-template-columns: 1fr; }
+    .score-bar { flex-wrap: wrap; justify-content: center; }
+    .round-indicator { flex-direction: row; gap: 8px; }
+    .answer-select-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-stars"></div>
+<div class="confetti-container" id="confettiContainer"></div>
+
+<div class="game-wrapper">
+
+  <!-- LOGO -->
+  <div class="logo-bar">
+    <span class="logo-stars">★</span>
+    <div class="logo-text">FAMILY FEUD</div>
+    <span class="logo-stars">★</span>
+  </div>
+
+  <!-- SCORE BAR -->
+  <div class="score-bar">
+    <div class="team-score" id="teamRedScore">
+      <div class="team-name" id="teamRedName">Team 1</div>
+      <div class="team-points" id="redPoints">0</div>
+    </div>
+    <div class="round-indicator">
+      <div class="round-label">Round</div>
+      <div class="round-num" id="roundNum">1</div>
+      <div class="round-score-pot" id="roundPot">POT: 0</div>
+      <div class="multiplier-badge" id="multiplierBadge">×5</div>
+    </div>
+    <div class="team-score blue" id="teamBlueScore">
+      <div class="team-name" id="teamBlueName">Team 2</div>
+      <div class="team-points" id="bluePoints">0</div>
+    </div>
+  </div>
+
+  <!-- STATUS -->
+  <div class="status-bar" id="statusBar">Click "Start Round" to begin</div>
+
+  <!-- QUESTION BOARD -->
+  <div class="question-board">
+    <div class="question-label">Survey Says...</div>
+    <div class="question-text" id="questionText">Welcome to Family Feud!</div>
+  </div>
+
+  <!-- STRIKES -->
+  <div class="strikes-area">
+    <div class="strike-x" id="strike1"></div>
+    <div class="strike-x" id="strike2"></div>
+    <div class="strike-x" id="strike3"></div>
+  </div>
+
+  <!-- ANSWERS GRID -->
+  <div class="answers-grid" id="answersGrid"></div>
+
+  <!-- CONTROLS -->
+  <div class="controls" id="controls">
+    <button class="btn btn-gold" id="btnStartRound" onclick="startRound()">▶ START ROUND</button>
+    <button class="btn btn-red" id="btnStrike" onclick="addStrike()" disabled>✕ STRIKE</button>
+    <button class="btn btn-blue" id="btnReveal" onclick="openRevealModal()" disabled>REVEAL ANSWER</button>
+    <button class="btn btn-dark" id="btnRevealAll" onclick="revealAll()" disabled>REVEAL ALL</button>
+  </div>
+
+</div>
+
+<!-- ROUND END / STEAL MODAL -->
+<div class="modal-overlay" id="roundEndModal">
+  <div class="modal-box" id="roundEndBox">
+    <div class="modal-title" id="modalTitle">ROUND OVER</div>
+    <div class="modal-subtitle" id="modalSubtitle">Round points up for grabs!</div>
+    <div class="modal-score" id="modalScore">0</div>
+    <div class="modal-points-label">POINTS</div>
+    <div id="stealSection" style="display:none">
+      <div class="steal-prompt">⚡ STEAL OPPORTUNITY ⚡<br>Which team will steal?</div>
+      <div class="team-btn-group">
+        <button class="btn-team-red" onclick="stealPoints('red')">TEAM 1 STEALS</button>
+        <button class="btn-team-blue" onclick="stealPoints('blue')">TEAM 2 STEALS</button>
+      </div>
+    </div>
+    <div class="modal-btns" id="modalBtns">
+      <button class="btn btn-gold" onclick="nextRound()">NEXT ROUND ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- REVEAL ANSWER MODAL -->
+<div class="modal-overlay" id="revealModal">
+  <div class="modal-box">
+    <div class="modal-title">SELECT ANSWER</div>
+    <div class="modal-subtitle">Choose the correct answer</div>
+    <div class="answer-select-grid" id="answerSelectGrid"></div>
+    <div class="modal-btns">
+      <button class="btn btn-dark" onclick="closeRevealModal()">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<!-- WINNER SCREEN -->
+<div class="winner-overlay" id="winnerOverlay">
+  <div class="winner-box">
+    <div class="winner-title">🏆 GAME OVER — WINNER 🏆</div>
+    <div class="winner-team" id="winnerTeam">TEAM 1</div>
+    <div class="winner-score" id="winnerScore">0 POINTS</div>
+    <button class="btn btn-gold" onclick="resetGame()">PLAY AGAIN</button>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───
+const gameData = {"settings":{"theme":"default"},"rounds":[{"question":"Name something contestants hope happens on the first day in the villa.","answers":[{"ans":"Find someone attractive","pnt":6},{"ans":"Get chosen to couple up","pnt":4},{"ans":"Make friends with the group","pnt":2},{"ans":"Avoid being single","pnt":1},{"ans":"Get a lot of attention","pnt":5},{"ans":"Look good on TV","pnt":8}],"multiply":1},{"question":"Name something our bride might say the week of her wedding","answers":[{"ans":"\"I'm so stressed\"","pnt":4},{"ans":"\"I just want everything to be perfect\"","pnt":10},{"ans":"\"Are you having fun???\"","pnt":4},{"ans":"\"I'm sooo excited\"","pnt":6},{"ans":"\"Where's Ronald?\"","pnt":2},{"ans":"\"Why aren't you dancing?\"","pnt":1}],"multiply":1},{"question":"Name something you might lie about on a dating app.","answers":[{"ans":"Height","pnt":10},{"ans":"Age","pnt":4},{"ans":"Job/Salary","pnt":8},{"ans":"Old photos/catfish/filters","pnt":6},{"ans":"Hobbies","pnt":1},{"ans":"Relationship status","pnt":2}],"multiply":1},{"question":"Name something you'd hate to discover about your partner after getting married","answers":[{"ans":"Huge debt","pnt":10},{"ans":"They're messy/cleaning habits","pnt":6},{"ans":"Outside children","pnt":8},{"ans":"They snore loudly","pnt":2},{"ans":"Bag hygeine","pnt":4},{"ans":"Addiction to bad substances","pnt":1}],"multiply":1},{"question":"If a man plays this instrument, he's probably good at making love","answers":[{"ans":"Guitar","pnt":10},{"ans":"Piano","pnt":8},{"ans":"Drums","pnt":1},{"ans":"Violin","pnt":2},{"ans":"Harp","pnt":6},{"ans":"Sax","pnt":4}],"multiply":5}],"final_round":[],"final_round_timers":[20,25]};
+
+// ─── GAME STATE ───
+let currentRound = 0;
+let scores = { red: 0, blue: 0 };
+let strikes = 0;
+let roundPot = 0;
+let revealedAnswers = new Set();
+let roundActive = false;
+let controllingTeam = null; // 'red' or 'blue'
+let stealMode = false;
+
+const rounds = gameData.rounds;
+
+// ─── INIT ───
+function init() {
+  renderAnswerGrid();
+  updateUI();
+}
+
+function renderAnswerGrid() {
+  const grid = document.getElementById('answersGrid');
+  const round = rounds[currentRound];
+  if (!round) return;
+  const sorted = [...round.answers].sort((a,b) => b.pnt - a.pnt);
+
+  grid.innerHTML = sorted.map((ans, i) => `
+    <div class="answer-tile hidden-tile" id="tile-${i}">
+      <div class="tile-num">${i + 1}</div>
+      <div class="tile-divider"></div>
+      <div class="tile-unrevealed" id="tile-content-${i}">
+        <div class="tile-dash"></div><div class="tile-dash"></div><div class="tile-dash"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateUI() {
+  document.getElementById('redPoints').textContent = scores.red;
+  document.getElementById('bluePoints').textContent = scores.blue;
+  document.getElementById('roundNum').textContent = currentRound + 1;
+  document.getElementById('roundPot').textContent = 'POT: ' + (roundPot * (rounds[currentRound]?.multiply || 1));
+
+  // multiplier
+  const mult = rounds[currentRound]?.multiply || 1;
+  const badge = document.getElementById('multiplierBadge');
+  badge.textContent = '×' + mult;
+  badge.classList.toggle('visible', mult > 1);
+
+  // strikes
+  ['strike1','strike2','strike3'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.textContent = i < strikes ? 'X' : '';
+    el.classList.toggle('active', i < strikes);
+  });
+}
+
+// ─── ROUND START ───
+function startRound() {
+  if (currentRound >= rounds.length) return;
+  roundActive = true;
+  strikes = 0;
+  roundPot = 0;
+  revealedAnswers = new Set();
+  stealMode = false;
+  controllingTeam = 'red';
+
+  const round = rounds[currentRound];
+  document.getElementById('questionText').textContent = round.question;
+  setStatus('Round ' + (currentRound+1) + ' — Team 1 is in control');
+
+  renderAnswerGrid();
+  updateUI();
+
+  document.getElementById('btnStartRound').disabled = true;
+  document.getElementById('btnStrike').disabled = false;
+  document.getElementById('btnReveal').disabled = false;
+  document.getElementById('btnRevealAll').disabled = false;
+}
+
+// ─── REVEAL MODAL ───
+function openRevealModal() {
+  if (!roundActive) return;
+  const round = rounds[currentRound];
+  const sorted = [...round.answers].sort((a,b) => b.pnt - a.pnt);
+  const grid = document.getElementById('answerSelectGrid');
+  grid.innerHTML = sorted.map((ans, i) => `
+    <button class="answer-select-btn"
+      ${revealedAnswers.has(i) ? 'disabled' : ''}
+      onclick="revealAnswer(${i})"
+    >${ans.ans} — ${ans.pnt * round.multiply} pts</button>
+  `).join('');
+  document.getElementById('revealModal').classList.add('visible');
+}
+function closeRevealModal() {
+  document.getElementById('revealModal').classList.remove('visible');
+}
+function revealAnswer(idx) {
+  closeRevealModal();
+  const round = rounds[currentRound];
+  const sorted = [...round.answers].sort((a,b) => b.pnt - a.pnt);
+  const ans = sorted[idx];
+  revealedAnswers.add(idx);
+  roundPot += ans.pnt;
+
+  // update tile
+  const tile = document.getElementById('tile-' + idx);
+  tile.classList.add('revealed');
+  tile.classList.remove('hidden-tile');
+  document.getElementById('tile-content-' + idx).innerHTML = `
+    <div class="tile-answer">${ans.ans}</div>
+    <div class="tile-points">${ans.pnt * round.multiply}</div>
+  `;
+
+  updateUI();
+  setStatus(ans.ans + ' — ' + (ans.pnt * round.multiply) + ' points!');
+
+  // check if all revealed
+  if (revealedAnswers.size === sorted.length) {
+    setTimeout(() => endRound(false), 600);
+  }
+}
+
+// ─── REVEAL ALL ───
+function revealAll() {
+  if (!roundActive) return;
+  const round = rounds[currentRound];
+  const sorted = [...round.answers].sort((a,b) => b.pnt - a.pnt);
+  sorted.forEach((ans, i) => {
+    if (!revealedAnswers.has(i)) {
+      revealedAnswers.add(i);
+      roundPot += ans.pnt;
+      const tile = document.getElementById('tile-' + i);
+      tile.classList.add('revealed'); tile.classList.remove('hidden-tile');
+      document.getElementById('tile-content-' + i).innerHTML = `
+        <div class="tile-answer">${ans.ans}</div>
+        <div class="tile-points">${ans.pnt * round.multiply}</div>
+      `;
+    }
+  });
+  updateUI();
+  setTimeout(() => endRound(false), 600);
+}
+
+// ─── STRIKES ───
+function addStrike() {
+  if (!roundActive || strikes >= 3) return;
+  strikes++;
+  updateUI();
+  if (strikes >= 3) {
+    setStatus('3 STRIKES! Steal opportunity!');
+    setTimeout(() => endRound(true), 800);
+  } else {
+    setStatus('Strike ' + strikes + '! ' + (3-strikes) + ' left...');
+  }
+}
+
+// ─── END ROUND ───
+function endRound(steal) {
+  roundActive = false;
+  document.getElementById('btnStrike').disabled = true;
+  document.getElementById('btnReveal').disabled = true;
+  document.getElementById('btnRevealAll').disabled = true;
+
+  const mult = rounds[currentRound].multiply;
+  const total = roundPot * mult;
+  document.getElementById('modalScore').textContent = total;
+  document.getElementById('roundEndModal').classList.add('visible');
+
+  if (steal) {
+    document.getElementById('modalTitle').textContent = '3 STRIKES!';
+    document.getElementById('modalSubtitle').textContent = 'Steal opportunity!';
+    document.getElementById('stealSection').style.display = 'block';
+    document.getElementById('modalBtns').style.display = 'none';
+    stealMode = true;
+  } else {
+    document.getElementById('modalTitle').textContent = 'ROUND COMPLETE!';
+    document.getElementById('modalSubtitle').textContent = controllingTeam === 'red' ? 'Team 1 wins the round!' : 'Team 2 wins the round!';
+    document.getElementById('stealSection').style.display = 'none';
+    document.getElementById('modalBtns').style.display = 'flex';
+    scores[controllingTeam] += total;
+    updateUI();
+  }
+}
+
+function stealPoints(team) {
+  const mult = rounds[currentRound].multiply;
+  const total = roundPot * mult;
+  scores[team] += total;
+  updateUI();
+  document.getElementById('stealSection').style.display = 'none';
+  document.getElementById('modalBtns').style.display = 'flex';
+  document.getElementById('modalTitle').textContent = team === 'red' ? 'TEAM 1 STEALS!' : 'TEAM 2 STEALS!';
+  document.getElementById('modalSubtitle').textContent = total + ' points stolen!';
+  stealMode = false;
+}
+
+// ─── NEXT ROUND ───
+function nextRound() {
+  document.getElementById('roundEndModal').classList.remove('visible');
+  currentRound++;
+
+  if (currentRound >= rounds.length) {
+    showWinner();
+    return;
+  }
+
+  strikes = 0;
+  roundPot = 0;
+  controllingTeam = scores.red >= scores.blue ? 'blue' : 'red';
+
+  document.getElementById('btnStartRound').disabled = false;
+  document.getElementById('btnStrike').disabled = true;
+  document.getElementById('btnReveal').disabled = true;
+  document.getElementById('btnRevealAll').disabled = true;
+
+  document.getElementById('questionText').textContent = 'Ready for Round ' + (currentRound+1) + '?';
+  setStatus('Click "Start Round" to begin Round ' + (currentRound+1));
+  renderAnswerGrid();
+  updateUI();
+}
+
+// ─── WINNER ───
+function showWinner() {
+  const winner = scores.red > scores.blue ? 'red' : 'blue';
+  const winScore = scores[winner];
+  const winName = winner === 'red' ? 'TEAM 1' : 'TEAM 2';
+  document.getElementById('winnerTeam').textContent = winName;
+  document.getElementById('winnerScore').textContent = winScore + ' POINTS';
+  document.getElementById('winnerOverlay').classList.add('visible');
+  launchConfetti();
+}
+
+function resetGame() {
+  currentRound = 0;
+  scores = { red: 0, blue: 0 };
+  strikes = 0; roundPot = 0;
+  revealedAnswers = new Set();
+  roundActive = false;
+  controllingTeam = null;
+  document.getElementById('winnerOverlay').classList.remove('visible');
+  document.getElementById('roundEndModal').classList.remove('visible');
+  document.getElementById('questionText').textContent = 'Welcome to Family Feud!';
+  document.getElementById('btnStartRound').disabled = false;
+  document.getElementById('btnStrike').disabled = true;
+  document.getElementById('btnReveal').disabled = true;
+  document.getElementById('btnRevealAll').disabled = true;
+  setStatus('Click "Start Round" to begin');
+  renderAnswerGrid();
+  updateUI();
+}
+
+// ─── UTILS ───
+function setStatus(msg) {
+  document.getElementById('statusBar').textContent = msg;
+}
+
+function launchConfetti() {
+  const container = document.getElementById('confettiContainer');
+  container.innerHTML = '';
+  const colors = ['#FFD700','#FF4444','#4488FF','#FF88AA','#88FFAA','#FFFFFF'];
+  for (let i = 0; i < 80; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random()*100 + 'vw';
+    piece.style.top = '-20px';
+    piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    piece.style.width = (8 + Math.random()*8) + 'px';
+    piece.style.height = (8 + Math.random()*8) + 'px';
+    piece.style.animationDuration = (2 + Math.random()*3) + 's';
+    piece.style.animationDelay = Math.random()*2 + 's';
+    container.appendChild(piece);
+  }
+}
+
+// ─── BOOT ───
+init();
+</script>
+</body>
+</html>
